@@ -8,19 +8,19 @@
   --font-montserrat: "Montserrat", sans-serif;
   --font-playball: "Playball", cursive;
 
-  --color-sage: #f3a7cd;
-  --color-paper: #FDFBF7;
+  --color-sage: #5bbb8b;
+  --color-paper: #f8fbf9;
 
-  --color-theme-50: #fdf7fb;
-  --color-theme-100: #f8eaf3;
-  --color-theme-200: #f1d6e8;
-  --color-theme-300: #e8bdd9;
-  --color-theme-400: #dd9ec8;
-  --color-theme-500: #f3a7cd;
-  --color-theme-600: #bc5f99;
-  --color-theme-700: #9f4c80;
-  --color-theme-800: #833f69;
-  --color-theme-900: #6c3557;
+  --color-theme-50: #f2fcf5;
+  --color-theme-100: #e1f8e8;
+  --color-theme-200: #c0ebd1;
+  --color-theme-300: #90d7b2;
+  --color-theme-400: #5bbb8b;
+  --color-theme-500: #469d72;
+  --color-theme-600: #3d825c;
+  --color-theme-700: #3d6b46;
+  --color-theme-800: #345538;
+  --color-theme-900: #28402b;
 }
 
 :root {
@@ -77,7 +77,7 @@ html, body {
   width: clamp(300px, 38vw, 620px);
   aspect-ratio: 1 / 1;
   opacity: var(--mandala-accent-opacity);
-  filter: sepia(1) saturate(1.55) hue-rotate(285deg) brightness(1.12) contrast(1.05);
+  filter: sepia(1) saturate(0.8) hue-rotate(100deg) brightness(1.1) contrast(1.05);
 }
 
 .mandala-corner.is-soft {
@@ -117,9 +117,9 @@ html, body {
 
 .website-shell {
   background:
-    radial-gradient(circle at 18% 14%, rgba(243, 167, 205, 0.19), transparent 38%),
-    radial-gradient(circle at 84% 72%, rgba(221, 158, 200, 0.16), transparent 42%),
-    linear-gradient(180deg, #fffdf8 0%, #fdfaf5 42%, #fffdf8 100%);
+    radial-gradient(circle at 18% 14%, rgba(91, 187, 139, 0.19), transparent 38%),
+    radial-gradient(circle at 84% 72%, rgba(144, 215, 178, 0.16), transparent 42%),
+    linear-gradient(180deg, #f7fdf9 0%, #f2fcf5 42%, #f7fdf9 100%);
 }
 
 .section-floral-overlay {
@@ -131,23 +131,23 @@ html, body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 25%, rgba(243, 167, 205, 0.16), transparent 35%),
-    radial-gradient(circle at 78% 75%, rgba(232, 189, 217, 0.14), transparent 38%);
+    radial-gradient(circle at 20% 25%, rgba(70, 157, 114, 0.16), transparent 35%),
+    radial-gradient(circle at 78% 75%, rgba(144, 215, 178, 0.14), transparent 38%);
 }
 
 .paper-grain {
   background-image:
     radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85) 0.5px, transparent 0.8px),
-    radial-gradient(circle at 78% 42%, rgba(210, 180, 198, 0.2) 0.6px, transparent 0.9px),
-    radial-gradient(circle at 42% 76%, rgba(164, 124, 146, 0.1) 0.5px, transparent 0.8px);
+    radial-gradient(circle at 78% 42%, rgba(180, 210, 195, 0.2) 0.6px, transparent 0.9px),
+    radial-gradient(circle at 42% 76%, rgba(124, 164, 142, 0.1) 0.5px, transparent 0.8px);
   background-size: 9px 9px, 15px 15px, 18px 18px;
 }
 
 .paper-grain-strong {
   background-image:
     radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.88) 0.55px, transparent 0.85px),
-    radial-gradient(circle at 70% 64%, rgba(190, 145, 170, 0.22) 0.65px, transparent 0.95px),
-    linear-gradient(180deg, rgba(255, 251, 247, 0.75), rgba(253, 245, 238, 0.8));
+    radial-gradient(circle at 70% 64%, rgba(145, 190, 165, 0.22) 0.65px, transparent 0.95px),
+    linear-gradient(180deg, rgba(247, 255, 251, 0.75), rgba(238, 253, 245, 0.8));
   background-size: 8px 8px, 14px 14px, 100% 100%;
 }
 
@@ -234,4 +234,19 @@ html, body {
   background: var(--color-sage);
   opacity: 0.3;
   border-radius: 10px;
+}
+
+@keyframes scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: scroll-left 20s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
