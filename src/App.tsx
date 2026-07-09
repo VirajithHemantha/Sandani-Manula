@@ -18,7 +18,8 @@ const preShootImages = [
   "/pre/WhatsApp Image 2026-07-09 at 11.40.12 (2).jpeg",
   "/pre/WhatsApp Image 2026-07-09 at 11.40.12.jpeg",
   "/pre/WhatsApp Image 2026-07-09 at 11.40.13.jpeg",
-  "/pre/WhatsApp Image 2026-07-09 at 11.40.14.jpeg"
+  "/pre/WhatsApp Image 2026-07-09 at 11.40.14.jpeg",
+  "/pre/WhatsApp Image 2026-07-10 at 02.41.36.jpeg"
 ];
 
 type InviteImageProps = React.ComponentProps<"img"> & {
@@ -144,6 +145,157 @@ function FloatingPetals({ disabled = false }: { disabled?: boolean }) {
         </motion.div>
       ))}
     </div>
+  );
+}
+
+function GallerySection({ images }: { images: string[] }) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const openLightbox = (index: number) => setLightboxIndex(index);
+  const closeLightbox = () => setLightboxIndex(null);
+  const prevImage = () => setLightboxIndex((i) => (i !== null ? (i - 1 + images.length) % images.length : 0));
+  const nextImage = () => setLightboxIndex((i) => (i !== null ? (i + 1) % images.length : 0));
+
+  React.useEffect(() => {
+    if (lightboxIndex === null) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") prevImage();
+      if (e.key === "ArrowRight") nextImage();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [lightboxIndex]);
+
+  // Masonry-style layout: assign span classes based on index
+  const spanClasses = [
+    "col-span-2 row-span-2", // big feature
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+    "col-span-2 row-span-1",
+    "col-span-1 row-span-1",
+  ];
+
+  return (
+    <section className="cv-auto py-24 md:py-36 bg-[#fdfaf5] relative overflow-hidden">
+      <div className="absolute inset-0 opacity-[0.03] paper-grain pointer-events-none" />
+      <InviteImage src={mandalaImage} alt="" className="absolute top-0 left-0 w-[40vw] max-w-[400px] opacity-[0.05] mix-blend-multiply -translate-x-1/3 -translate-y-1/3 pointer-events-none" />
+
+      <div className="container mx-auto px-4 max-w-6xl relative z-10">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex flex-col items-center text-center mb-16"
+        >
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-8 h-px bg-theme-400" />
+            <span className="text-theme-600 font-bold uppercase tracking-[0.4em] text-[9px] md:text-[11px]">Our Story</span>
+            <div className="w-8 h-px bg-theme-400" />
+          </div>
+          <h2 className="font-playball text-[3.5rem] sm:text-[4rem] md:text-[5.5rem] text-theme-900 leading-[1] drop-shadow-sm mb-4">
+            Pre-Shoot Gallery
+          </h2>
+          <div className="h-px w-24 bg-gradient-to-r from-transparent via-theme-400 to-transparent mb-6" />
+          <p className="text-stone-500 text-sm md:text-base leading-relaxed max-w-md font-light tracking-wide">
+            A glimpse of our love story, captured before the big day.
+          </p>
+        </motion.div>
+
+        {/* Masonry Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 auto-rows-[180px] md:auto-rows-[220px]">
+          {images.map((src, i) => (
+            <motion.div
+              key={src}
+              initial={{ opacity: 0, scale: 0.96 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.07, duration: 0.5 }}
+              className={`${spanClasses[i % spanClasses.length]} relative rounded-2xl overflow-hidden cursor-pointer group shadow-[0_8px_30px_-8px_rgba(0,0,0,0.12)] border border-white/60`}
+              onClick={() => openLightbox(i)}
+            >
+              <InviteImage
+                src={src}
+                alt={`Pre-shoot photo ${i + 1}`}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              {/* Hover overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-theme-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end justify-center pb-5">
+                <span className="text-white text-[9px] uppercase tracking-[0.3em] font-bold bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                  View
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox */}
+      <AnimatePresence>
+        {lightboxIndex !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-sm flex items-center justify-center"
+            onClick={closeLightbox}
+          >
+            {/* Close button */}
+            <button
+              onClick={closeLightbox}
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors z-10 text-xl font-light"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+
+            {/* Prev button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); prevImage(); }}
+              className="absolute left-4 md:left-8 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors z-10 text-xl"
+              aria-label="Previous"
+            >
+              ‹
+            </button>
+
+            {/* Image */}
+            <motion.div
+              key={lightboxIndex}
+              initial={{ opacity: 0, scale: 0.93 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.93 }}
+              transition={{ duration: 0.3 }}
+              className="relative max-w-[90vw] max-h-[85vh] rounded-2xl overflow-hidden shadow-2xl border border-white/10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <InviteImage
+                src={images[lightboxIndex]}
+                alt={`Pre-shoot photo ${lightboxIndex + 1}`}
+                className="block max-w-[90vw] max-h-[85vh] object-contain"
+                eager
+              />
+              <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent py-4 flex items-center justify-center">
+                <span className="text-white/70 text-[9px] uppercase tracking-[0.4em]">
+                  {lightboxIndex + 1} / {images.length}
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Next button */}
+            <button
+              onClick={(e) => { e.stopPropagation(); nextImage(); }}
+              className="absolute right-4 md:right-8 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors z-10 text-xl"
+              aria-label="Next"
+            >
+              ›
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   );
 }
 
@@ -897,6 +1049,9 @@ export default function WeddingInvitation() {
                 </motion.div>
               </div>
             </section>
+
+            {/* Pre-Shoot Gallery Section */}
+            <GallerySection images={preShootImages} />
 
             {/* Wishing Section and Footer Wrapper */}
             <div className="relative bg-[#fdfaf5]">
