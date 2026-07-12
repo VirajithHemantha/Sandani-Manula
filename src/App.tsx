@@ -178,6 +178,7 @@ function GallerySection({ images }: { images: string[] }) {
     "col-span-1 row-span-1",
     "col-span-2 row-span-1",
     "col-span-1 row-span-1",
+    "col-span-1 row-span-1", // fills the empty space next to the 7th image
   ];
 
   return (
