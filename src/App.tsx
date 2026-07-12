@@ -11,6 +11,7 @@ import { Sparkles, MapPin, Calendar, Clock } from "lucide-react";
 
 const mandalaImage = "/images/mandala_gold.png";
 const brideGroomImage = "/images/10.png";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyyFchPGxGj4PwisieoAV1PGrHDhJGtBxPPNIZuh7HakuGp_hNKJlyyHnAj-5gZcb3fGQ/exec";
 
 const preShootImages = [
   "/pre/WhatsApp Image 2026-07-09 at 11.40.11.jpeg",
@@ -19,7 +20,8 @@ const preShootImages = [
   "/pre/WhatsApp Image 2026-07-09 at 11.40.12.jpeg",
   "/pre/WhatsApp Image 2026-07-09 at 11.40.13.jpeg",
   "/pre/WhatsApp Image 2026-07-09 at 11.40.14.jpeg",
-  "/pre/WhatsApp Image 2026-07-10 at 02.41.36.jpeg"
+  "/pre/WhatsApp Image 2026-07-10 at 02.41.36.jpeg",
+  "/pre/WhatsApp Image 2026-07-12 at 09.25.45.jpeg"
 ];
 
 type InviteImageProps = React.ComponentProps<"img"> & {
@@ -364,6 +366,90 @@ export default function WeddingInvitation() {
   const [isLowPerformanceMode, setIsLowPerformanceMode] = useState(false);
   const audioRef = React.useRef<HTMLAudioElement>(null);
 
+  // Form States
+  const [rsvpName, setRsvpName] = useState("");
+  const [rsvpGuests, setRsvpGuests] = useState("1");
+  const [rsvpDietary, setRsvpDietary] = useState("");
+  const [rsvpStatus, setRsvpStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const [wishName, setWishName] = useState("");
+  const [wishMessage, setWishMessage] = useState("");
+  const [wishStatus, setWishStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const handleRSVPSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rsvpName.trim()) return;
+
+    setRsvpStatus("loading");
+    try {
+      if (!GOOGLE_SCRIPT_URL) {
+        throw new Error("No URL configured");
+      }
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify({
+          formType: "rsvp",
+          fullName: rsvpName,
+          guests: rsvpGuests,
+          dietaryNotes: rsvpDietary
+        }),
+      });
+      if (res.ok) {
+        setRsvpStatus("success");
+        setRsvpName("");
+        setRsvpGuests("1");
+        setRsvpDietary("");
+      } else {
+        setRsvpStatus("error");
+      }
+    } catch (err) {
+      console.error("RSVP Error:", err);
+      if (!GOOGLE_SCRIPT_URL) {
+        alert("Please configure GOOGLE_SCRIPT_URL in App.tsx first.");
+      }
+      setRsvpStatus("error");
+    }
+  };
+
+  const handleWishSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!wishName.trim() || !wishMessage.trim()) return;
+
+    setWishStatus("loading");
+    try {
+      if (!GOOGLE_SCRIPT_URL) {
+        throw new Error("No URL configured");
+      }
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify({
+          formType: "wish",
+          name: wishName,
+          message: wishMessage
+        }),
+      });
+      if (res.ok) {
+        setWishStatus("success");
+        setWishName("");
+        setWishMessage("");
+      } else {
+        setWishStatus("error");
+      }
+    } catch (err) {
+      console.error("Wish Error:", err);
+      if (!GOOGLE_SCRIPT_URL) {
+        alert("Please configure GOOGLE_SCRIPT_URL in App.tsx first.");
+      }
+      setWishStatus("error");
+    }
+  };
+
   useEffect(() => {
     if (isOpened && audioRef.current) {
       audioRef.current.play().catch(console.error);
@@ -555,7 +641,7 @@ export default function WeddingInvitation() {
             {/* Hero Section */}
             <section className="min-h-[100dvh] w-full flex items-center justify-center p-4 md:p-12 relative overflow-hidden">
               {/* Background Image */}
-              <div 
+              <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 animate-[pulse_20s_ease-in-out_infinite_alternate]"
                 style={{ backgroundImage: `url('/pre/WhatsApp Image 2026-07-09 at 11.40.14.jpeg')` }}
               />
@@ -832,7 +918,7 @@ export default function WeddingInvitation() {
             {/* Gallery Section */}
             <section className="cv-auto py-24 md:py-36 relative overflow-hidden bg-[#fdfaf5]">
               <div className="absolute inset-0 opacity-5 paper-grain pointer-events-none" />
-              
+
               <div className="container mx-auto px-6 mb-16 text-center relative z-10">
                 <div className="flex items-center gap-4 justify-center w-full mb-4 opacity-60">
                   <div className="h-px w-12 md:w-24 bg-gradient-to-r from-transparent to-theme-400" />
@@ -847,17 +933,17 @@ export default function WeddingInvitation() {
                 {/* Fade edges */}
                 <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#fdfaf5] to-transparent z-20 pointer-events-none" />
                 <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#fdfaf5] to-transparent z-20 pointer-events-none" />
-                
+
                 <div className="animate-marquee flex gap-4 md:gap-8 px-2 md:px-4">
                   {/* First set of images */}
                   <div className="flex gap-4 md:gap-8">
                     {preShootImages.map((src, idx) => (
                       <div key={`set1-${idx}`} className="shrink-0 group">
                         <div className="relative overflow-hidden rounded-[2rem] md:rounded-[3rem] w-[280px] h-[380px] md:w-[350px] md:h-[480px] shadow-lg border border-theme-100">
-                          <InviteImage 
-                            src={src} 
-                            alt="Pre-shoot moment" 
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                          <InviteImage
+                            src={src}
+                            alt="Pre-shoot moment"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                           <div className="absolute inset-3 border-[0.5px] border-white/60 rounded-[1.4rem] md:rounded-[2.4rem] pointer-events-none z-10" />
                         </div>
@@ -869,10 +955,10 @@ export default function WeddingInvitation() {
                     {preShootImages.map((src, idx) => (
                       <div key={`set2-${idx}`} className="shrink-0 group">
                         <div className="relative overflow-hidden rounded-[2rem] md:rounded-[3rem] w-[280px] h-[380px] md:w-[350px] md:h-[480px] shadow-lg border border-theme-100">
-                          <InviteImage 
-                            src={src} 
-                            alt="Pre-shoot moment" 
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                          <InviteImage
+                            src={src}
+                            alt="Pre-shoot moment"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                           <div className="absolute inset-3 border-[0.5px] border-white/60 rounded-[1.4rem] md:rounded-[2.4rem] pointer-events-none z-10" />
                         </div>
@@ -997,11 +1083,14 @@ export default function WeddingInvitation() {
 
                   {/* Premium RSVP Form */}
                   <div className="w-full bg-white/5 backdrop-blur-md p-6 sm:p-8 md:p-12 rounded-[2rem] border border-white/10 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)]">
-                    <form className="space-y-8 text-left" onSubmit={(e) => e.preventDefault()}>
+                    <form className="space-y-8 text-left" onSubmit={handleRSVPSubmit}>
                       <div className="space-y-3">
                         <label className="text-[8px] md:text-[10px] uppercase tracking-[0.3em] font-bold text-theme-200 ml-2">Full Name</label>
                         <input
                           type="text"
+                          required
+                          value={rsvpName}
+                          onChange={(e) => setRsvpName(e.target.value)}
                           placeholder="John & Jane Doe"
                           className="w-full bg-transparent border-b border-white/20 px-2 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-theme-300 transition-colors font-cinzel text-lg md:text-xl tracking-wide"
                         />
@@ -1011,7 +1100,8 @@ export default function WeddingInvitation() {
                         <label className="text-[8px] md:text-[10px] uppercase tracking-[0.3em] font-bold text-theme-200 ml-2">Guests</label>
                         <div className="relative">
                           <select
-                            defaultValue="1"
+                            value={rsvpGuests}
+                            onChange={(e) => setRsvpGuests(e.target.value)}
                             className="w-full bg-transparent border-b border-white/20 px-2 py-3 text-white focus:outline-none focus:border-theme-300 transition-colors font-cinzel text-lg md:text-xl tracking-wide appearance-none cursor-pointer"
                           >
                             <option value="1" className="bg-[#2c2a26] text-white">1 Guest (Just Me)</option>
@@ -1030,19 +1120,26 @@ export default function WeddingInvitation() {
                         <label className="text-[8px] md:text-[10px] uppercase tracking-[0.3em] font-bold text-theme-200 ml-2">Dietary Notes</label>
                         <input
                           type="text"
-                          placeholder="Allergies, Vegan, etc."
+                          value={rsvpDietary}
+                          onChange={(e) => setRsvpDietary(e.target.value)}
+                          placeholder="Allergies, Vegan, etc. (Optional)"
                           className="w-full bg-transparent border-b border-white/20 px-2 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-theme-300 transition-colors font-cinzel text-lg md:text-xl tracking-wide"
                         />
                       </div>
 
                       <div className="pt-10">
                         <button
-                          className="w-full bg-theme-200 text-stone-900 py-5 rounded-full font-bold uppercase tracking-[0.3em] text-[10px] md:text-sm hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-300 group inline-flex justify-center items-center gap-4"
+                          type="submit"
+                          disabled={rsvpStatus === "loading"}
+                          className="w-full bg-theme-200 text-stone-900 py-5 rounded-full font-bold uppercase tracking-[0.3em] text-[10px] md:text-sm hover:bg-white hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-300 group inline-flex justify-center items-center gap-4 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
                           <span className="w-1.5 h-1.5 bg-stone-900 rotate-45 group-hover:scale-150 transition-transform" />
-                          Send RSVP
+                          {rsvpStatus === "loading" ? "Sending..." : rsvpStatus === "success" ? "RSVP Sent!" : "Send RSVP"}
                           <span className="w-1.5 h-1.5 bg-stone-900 rotate-45 group-hover:scale-150 transition-transform" />
                         </button>
+                        {rsvpStatus === "error" && (
+                          <p className="text-red-400 text-xs text-center mt-4">Failed to send. Please try again or contact us directly.</p>
+                        )}
                       </div>
                     </form>
                   </div>
@@ -1084,11 +1181,14 @@ export default function WeddingInvitation() {
                       {/* Decorative internal lines */}
                       <div className="absolute inset-2 md:inset-4 border-[0.5px] border-theme-200/50 rounded-tr-[3.5rem] rounded-bl-[3.5rem] pointer-events-none transition-colors duration-700 group-hover:border-theme-300/80" />
 
-                      <form className="space-y-8 text-left relative z-10" onSubmit={(e) => e.preventDefault()}>
+                      <form className="space-y-8 text-left relative z-10" onSubmit={handleWishSubmit}>
                         <div className="space-y-3">
                           <label className="text-[7px] md:text-[9px] uppercase tracking-[0.4em] font-bold text-stone-400 ml-2">Your Name</label>
                           <input
                             type="text"
+                            required
+                            value={wishName}
+                            onChange={(e) => setWishName(e.target.value)}
                             placeholder="John Doe"
                             className="w-full bg-stone-50/50 border-b border-theme-200 px-4 py-4 text-theme-900 placeholder:text-stone-300 focus:outline-none focus:border-theme-400 focus:bg-white transition-all font-cinzel text-lg tracking-wide rounded-t-lg"
                           />
@@ -1097,16 +1197,26 @@ export default function WeddingInvitation() {
                           <label className="text-[7px] md:text-[9px] uppercase tracking-[0.4em] font-bold text-stone-400 ml-2">Your Message</label>
                           <textarea
                             rows={4}
+                            required
+                            value={wishMessage}
+                            onChange={(e) => setWishMessage(e.target.value)}
                             placeholder="Wishing you a lifetime of happiness..."
                             className="w-full bg-stone-50/50 border-b border-theme-200 px-4 py-4 text-theme-900 placeholder:text-stone-300 focus:outline-none focus:border-theme-400 focus:bg-white transition-all font-cinzel text-lg tracking-wide resize-none rounded-t-lg"
                           />
                         </div>
-                        <div className="pt-6 flex justify-center">
-                          <button className="bg-theme-800 text-white px-12 py-5 rounded-full font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-theme-900 hover:shadow-xl hover:shadow-theme-900/20 transition-all duration-300 group/btn inline-flex items-center gap-4">
+                        <div className="pt-6 flex flex-col items-center">
+                          <button
+                            type="submit"
+                            disabled={wishStatus === "loading"}
+                            className="bg-theme-800 text-white px-12 py-5 rounded-full font-bold uppercase tracking-[0.3em] text-[10px] hover:bg-theme-900 hover:shadow-xl hover:shadow-theme-900/20 transition-all duration-300 group/btn inline-flex items-center gap-4 disabled:opacity-70 disabled:cursor-not-allowed"
+                          >
                             <span className="w-1.5 h-1.5 bg-white rotate-45 group-hover/btn:scale-150 transition-transform" />
-                            Send Wishes
+                            {wishStatus === "loading" ? "Sending..." : wishStatus === "success" ? "Wishes Sent!" : "Send Wishes"}
                             <span className="w-1.5 h-1.5 bg-white rotate-45 group-hover/btn:scale-150 transition-transform" />
                           </button>
+                          {wishStatus === "error" && (
+                            <p className="text-red-500 text-xs text-center mt-4">Failed to send. Please try again or contact us directly.</p>
+                          )}
                         </div>
                       </form>
                     </div>
